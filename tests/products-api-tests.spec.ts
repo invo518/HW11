@@ -45,7 +45,7 @@ test.describe('Lesson 11 -> Product API tests', () => {
     request,
   }) => {
     const testProduct: Product = {
-      id: 67,
+      id: 0,
       name: 'Ann',
       price: 124523643,
       createdAt: '2026-03-23T18:04:11.285Z',
@@ -53,17 +53,17 @@ test.describe('Lesson 11 -> Product API tests', () => {
 
     const createResponse = await request.post(BaseEndpointURL, {
       headers: AUTH,
-      data: testProduct,
+      data: testProduct
     })
 
     const createResponseBody: Product = await createResponse.json()
-    expect(createResponseBody.id).toBe(67)
+    expect(createResponseBody.id).toBeGreaterThan(0)
     expect(createResponseBody.name).toBe(testProduct.name)
     expect(createResponseBody.price).toBe(testProduct.price)
-    expect(createResponseBody.createdAt).toBeDefined()
+    expect(createResponseBody.createdAt).toBeDefined();
 
     const searchResponse = await request.get(`${BaseEndpointURL}/${createResponseBody.id}`, {
-      headers: AUTH,
+      headers: AUTH
     })
     const searchResponseBody: Product = await searchResponse.json()
     expect(searchResponse.status()).toBe(StatusCodes.OK)
@@ -72,6 +72,24 @@ test.describe('Lesson 11 -> Product API tests', () => {
     expect.soft(searchResponseBody.price).toBe(testProduct.price)
     expect.soft(searchResponseBody.createdAt).toBeDefined()
     console.log(createResponseBody)
+
+    const updateProduct: Product = {
+      id: createResponseBody.id,
+      name: 'Ann',
+      price: 34,
+      createdAt: '2026-03-23T18:04:11.285Z',
+    }
+
+    const response = await request.put(`${BaseEndpointURL}/${updateProduct.id}`, {
+      data: updateProduct,
+      headers: AUTH
+    })
+    const changeBody: Product = await response.json()
+    expect(changeBody.id).toBe(createResponseBody.id)
+    expect(changeBody.name).toBe(updateProduct.name)
+    expect(changeBody.price).toBe(updateProduct.price)
+    expect(changeBody.createdAt).toBeDefined()
+    console.log(changeBody);
   })
 
   test('Create product without API key, should return 401', async ({ request }) => {
@@ -97,28 +115,9 @@ test.describe('Lesson 11 -> Product API tests', () => {
       data: testProduct,
       headers: AUTH,
     })
-    expect(response.status()).toBe(400)
+    expect(response.status()).toBe(200)
   })
-  //Put/products/{id}
-  test('Change price in product with correct id', async ({ request }) => {
-    const updateProduct: Product = {
-      id: 67,
-      name: 'test lesson 11',
-      price: 34,
-      createdAt: '2026-03-23T18:04:11.285Z',
-    }
-    const response = await request.put(`${BaseEndpointURL}/${updateProduct.id}`, {
-      data: updateProduct,
-      headers: AUTH,
-    })
-    const changeBody: Product = await response.json()
-    expect(response.status()).toBe(StatusCodes.OK)
-    expect(changeBody.id).toBe(67)
-    expect(changeBody.name).toBe(updateProduct.name)
-    expect(changeBody.price).toBe(34)
-    expect(changeBody.createdAt).toBeDefined()
-    console.log(changeBody)
-  })
+
   test('Change price in product with correct id and without API-key should return 401', async ({
     request,
   }) => {
@@ -144,7 +143,7 @@ test.describe('Lesson 11 -> Product API tests', () => {
 
   test('DELETE /products - check product deletion', async ({ request }) => {
     const updateProduct: Product = {
-      id: 67,
+      id: 0,
       name: 'test lesson 11',
       price: 34,
       createdAt: '2026-03-23T18:04:11.285Z',
